@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Shop - Dynamic Products</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; background-color: #f9f9f9; padding: 20px; }
+        
+        .product-container {
+            border: 2px solid #ddd;
+            padding: 20px;
+            width: 300px;
+            border-radius: 10px;
+            text-align: center;
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .product-image {
+            width: 100%; height: 200px; object-fit: cover; border-radius: 5px;
+        }
+        .price { color: green; font-weight: bold; font-size: 22px; margin: 10px 0; }
+        
+        .buy-btn {
+            background: orange; padding: 10px 20px; border: none; cursor: pointer;
+            text-decoration: none; color: black; display: inline-block;
+            border-radius: 5px; font-weight: bold; transition: 0.3s;
+        }
+        .buy-btn:hover { background: #ff9900; }
+        
+        ul { text-align: left; font-size: 14px; color: #555; height: 80px; overflow: hidden; }
+        .stock-label { color: #d9534f; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="product-list" style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;">
+        <p>Loading Products...</p>
+    </div>
+
+    <script>
+        // TAMARI GOOGLE APPS SCRIPT URL AHINYA NAKHO
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0m7Wn0LgbMSDxp1a_-FxFFjqM_D2Z7YifTkqs-ySHtMLUvqn2pH71a7o1GjIeAGfbjA/exec";
+
+        async function loadProducts() {
+            try {
+                const response = await fetch(WEB_APP_URL);
+                const products = await response.json();
+                
+                const container = document.getElementById('product-list');
+                container.innerHTML = ""; // Loader door karo
+
+                products.forEach(product => {
+                    const card = `
+                        <div class="product-container">
+                            <img src="${product.ImageURL}" alt="${product.ProductName}" class="product-image">
+                            <h2>${product.ProductName}</h2>
+                            <p class="stock-label">Stock: ${product.Stock} Pieces</p>
+                            <p class="price">₹${product.Price}</p>
+                            <ul>
+                                ${product.Features.split(',').map(f => `<li>${f}</li>`).join('')}
+                            </ul>
+                            <a href="${product.BuyLink}" target="_blank" class="buy-btn">Buy Now</a>
+                        </div>
+                    `;
+                    container.innerHTML += card;
+                });
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('product-list').innerHTML = "Data load thava ma bhul chhe.";
+            }
+        }
+
+        loadProducts();
+    </script>
+</body>
+</html>
